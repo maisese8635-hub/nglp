@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOW&GLOW | 伴走型クリエイティブパートナー</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- React & Lucide Icons -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Noto Sans JP', sans-serif; }
+        .fade-in { opacity: 0; transform: translateY(20px); transition: all 0.8s ease-out; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="bg-white text-slate-700 transition-colors duration-500">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Icons
+        const Icon = ({ name, size = 20, className = "" }) => {
+            const [iconSvg, setIconSvg] = useState("");
+            useEffect(() => {
+                if (window.lucide) {
+                    const svg = window.lucide.createIcons();
+                }
+            }, []);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
+
+        const FadeInSection = ({ children }) => {
+            const [isVisible, setVisible] = useState(false);
+            const domRef = useRef();
+            useEffect(() => {
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) setVisible(true);
+                    });
+                });
+                observer.observe(domRef.current);
+                return () => observer.disconnect();
+            }, []);
+            return (
+                <div ref={domRef} className={`fade-in ${isVisible ? 'visible' : ''}`}>
+                    {children}
+                </div>
+            );
+        };
+
+        const DetailModal = ({ isOpen, onClose, content }) => {
+            if (!isOpen || !content) return null;
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose}></div>
+                    <div className="relative bg-white w-full max-w-lg rounded-[2rem] shadow-2xl overflow-hidden p-8">
+                        <div className="flex justify-between items-start mb-6">
+                            <h3 className="text-2xl font-black">{content.title}</h3>
+                            <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full"><Icon name="x" /></button>
+                        </div>
+                        <div className="space-y-4 leading-relaxed">
+                            {content.details.map((detail, i) => (
+                                <div key={i} className="flex gap-3">
+                                    <Icon name="check-circle" className="text-rose-500" />
+                                    <p>{detail}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        function App() {
+            const [selectedPlan, setSelectedPlan] = useState(null);
+            
+            useEffect(() => {
+                window.lucide.createIcons();
+            }, [selectedPlan]);
+
+            const planDetails = {
+                community: {
+                    title: "もくもく習慣化コミュニティ",
+                    details: ["平日朝夜のオンライン作業会", "メンバー間マッチング支援", "進捗報告システム"]
+                },
+                standard: {
+                    title: "スタンダード伴走プラン",
+                    details: ["週1回（60分）の作戦会議", "24時間以内チャット返信", "タスク・進捗管理代行"]
+                }
+            };
+
+            const scrollToContact = () => {
+                document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            };
+
+            return (
+                <div className="min-h-screen">
+                    <DetailModal isOpen={!!selectedPlan} onClose={() => setSelectedPlan(null)} content={selectedPlan ? planDetails[selectedPlan] : null} />
+                    
+                    <header className="fixed w-full z-50 bg-white/80 backdrop-blur-md border-b border-rose-100 py-4">
+                        <div className="max-w-6xl mx-auto px-4 flex justify-between items-center">
+                            <div className="font-bold text-xl tracking-widest text-rose-500">NOW&GLOW</div>
+                            <button onClick={scrollToContact} className="text-sm font-black text-rose-500">相談する</button>
+                        </div>
+                    </header>
+
+                    <section className="relative h-screen flex items-center justify-center bg-slate-50 overflow-hidden">
+                        <div className="absolute inset-0 opacity-20">
+                            <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1920&q=80" className="w-full h-full object-cover" />
+                        </div>
+                        <div className="relative z-10 text-center px-6">
+                            <FadeInSection>
+                                <div className="inline-block px-4 py-1 mb-6 rounded-full bg-rose-100 text-rose-600 text-xs font-bold tracking-widest">FOR CREATIVE PARTNERSHIP</div>
+                                <h1 className="text-4xl md:text-7xl font-extrabold leading-tight mb-8">
+                                    先生じゃない。<br />この1本を完成させる<br />
+                                    <span className="text-rose-500">パートナーです。</span>
+                                </h1>
+                                <button onClick={scrollToContact} className="px-10 py-5 bg-rose-500 text-white rounded-full font-bold shadow-xl text-lg hover:bg-rose-600 transition-all">
+                                    無料で作戦会議を予約する
+                                </button>
+                            </FadeInSection>
+                        </div>
+                    </section>
+
+                    <section className="py-24 bg-white">
+                        <div className="max-w-5xl mx-auto px-6 text-center">
+                            <FadeInSection>
+                                <h2 className="text-3xl font-black mb-16">あなたが「動けない」本当の理由</h2>
+                                <div className="grid md:grid-cols-3 gap-8">
+                                    <div className="p-8 bg-slate-50 rounded-3xl">
+                                        <div className="text-rose-500 mb-4 flex justify-center"><Icon name="shield-alert" size={40} /></div>
+                                        <h3 className="font-bold mb-2">モチベーションの低下</h3>
+                                        <p className="text-sm text-slate-500">孤独な制作は、技術不足ではなく精神的な壁で止まります。</p>
+                                    </div>
+                                    <div className="p-8 bg-slate-50 rounded-3xl">
+                                        <div className="text-rose-500 mb-4 flex justify-center"><Icon name="clock" size={40} /></div>
+                                        <h3 className="font-bold mb-2">機会損失コスト</h3>
+                                        <p className="text-sm text-slate-500">一人で悩む時間は、本来稼げたはずの収益の損失です。</p>
+                                    </div>
+                                    <div className="p-8 bg-slate-50 rounded-3xl">
+                                        <div className="text-rose-500 mb-4 flex justify-center"><Icon name="bar-chart-3" size={40} /></div>
+                                        <h3 className="font-bold mb-2">外注リスク</h3>
+                                        <p className="text-sm text-slate-500">丸投げではなく、共に作ることで自社にノウハウを残します。</p>
+                                    </div>
+                                </div>
+                            </FadeInSection>
+                        </div>
+                    </section>
+
+                    <section className="py-24 bg-rose-50/30">
+                        <div className="max-w-6xl mx-auto px-6">
+                            <h2 className="text-3xl font-black text-center mb-16">サポートメニュー</h2>
+                            <div className="grid md:grid-cols-3 gap-8">
+                                <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                                    <h3 className="font-bold text-xl mb-4">コミュニティ</h3>
+                                    <div className="text-3xl font-black text-rose-500 mb-6">¥3,000<span className="text-sm font-normal">/月</span></div>
+                                    <button onClick={() => setSelectedPlan('community')} className="w-full py-3 rounded-xl border border-rose-300 text-rose-500 font-bold">詳細を見る</button>
+                                </div>
+                                <div className="bg-white p-8 rounded-3xl shadow-xl border-2 border-rose-400 transform md:-translate-y-4">
+                                    <h3 className="font-bold text-xl mb-4">お試し1回伴走</h3>
+                                    <div className="text-3xl font-black text-rose-500 mb-6">¥5,000<span className="text-sm font-normal">/単発</span></div>
+                                    <button onClick={scrollToContact} className="w-full py-3 bg-rose-500 text-white rounded-xl font-bold">申し込む</button>
+                                </div>
+                                <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                                    <h3 className="font-bold text-xl mb-4">スタンダード</h3>
+                                    <div className="text-3xl font-black text-rose-500 mb-6">¥35,000<span className="text-sm font-normal">/月</span></div>
+                                    <button onClick={() => setSelectedPlan('standard')} className="w-full py-3 rounded-xl border border-rose-300 text-rose-500 font-bold">詳細を見る</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="contact" className="py-32 bg-slate-900 text-white text-center">
+                        <FadeInSection>
+                            <h2 className="text-4xl font-black mb-8">まずは、30分の作戦会議から。</h2>
+                            <a href="#" className="inline-block px-12 py-5 bg-rose-500 rounded-full font-black text-lg hover:bg-rose-600">無料相談に申し込む</a>
+                        </FadeInSection>
+                    </section>
+
+                    <footer className="py-12 bg-white text-center text-slate-400 text-sm">
+                        <div className="font-bold text-rose-500 mb-4 tracking-widest">NOW&GLOW</div>
+                        <p>&copy; 2024 NOW&GLOW. All rights reserved.</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
